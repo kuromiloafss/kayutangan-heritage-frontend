@@ -58,7 +58,7 @@ function DashboardContent() {
           <motion.section
             variants={itemVariants}
             aria-label="Statistik Utama"
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5"
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1"
           >
             <StatCard
               title="Tiket Turis"

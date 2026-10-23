@@ -19,7 +19,19 @@ export default function RecentActivitiesTable() {
         <h2 className="text-sm font-bold text-neutral-800">Aktivitas Terbaru</h2>
       </header>
 
-      <div className="overflow-x-auto">
+      {/* Tampilan Daftar (Mobile) */}
+      <ul className="sm:hidden divide-y divide-neutral-100 text-xs">
+        {activities.map((item, index) => (
+          <li key={index} className="py-2.5 first:pt-0 last:pb-0">
+            <p className="text-neutral-700">
+              {item.action} <span className="font-semibold">{item.user}</span>
+            </p>
+            <p className="text-[11px] text-neutral-400 mt-0.5">{item.time}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="text-neutral-400 border-b border-neutral-100">

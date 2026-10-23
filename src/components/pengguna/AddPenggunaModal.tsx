@@ -46,7 +46,7 @@ export default function AddPenggunaModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
           {/* Backdrop Blur Gelap */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -65,7 +65,7 @@ export default function AddPenggunaModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl z-10 text-neutral-800 my-8"
+            className="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-8 shadow-2xl z-10 text-neutral-800 max-h-[92dvh] overflow-y-auto overscroll-contain"
           >
             {/* Header Modal */}
             <header className="flex items-start justify-between mb-6">
@@ -173,13 +173,13 @@ export default function AddPenggunaModal({
               </div>
 
               {/* Footer Tombol Aksi */}
-              <footer className="flex items-center justify-end gap-2.5 pt-4">
+              <footer className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-4">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={handleClose}
-                  className="px-6 py-2 text-xs font-medium text-neutral-600 bg-white border border-neutral-300 rounded-xl hover:bg-neutral-50 transition cursor-pointer"
+                  className="px-6 py-3 sm:py-2 text-sm sm:text-xs font-medium text-neutral-600 bg-white border border-neutral-300 rounded-xl hover:bg-neutral-50 transition cursor-pointer"
                 >
                   Batal
                 </motion.button>
@@ -187,7 +187,7 @@ export default function AddPenggunaModal({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="submit"
-                  className="px-6 py-2 text-xs font-medium text-white bg-[#718255] hover:bg-[#607044] rounded-xl shadow-xs transition cursor-pointer"
+                  className="px-6 py-3 sm:py-2 text-sm sm:text-xs font-medium text-white bg-[#718255] hover:bg-[#607044] rounded-xl shadow-xs transition cursor-pointer"
                 >
                   Simpan
                 </motion.button>

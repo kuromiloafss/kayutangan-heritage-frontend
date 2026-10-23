@@ -36,7 +36,7 @@ export default function CategoryModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
           {/* Backdrop Blur Gelap */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -55,7 +55,7 @@ export default function CategoryModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 15 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="relative w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-2xl z-10 select-none text-neutral-800"
+            className="relative w-full max-w-sm bg-white rounded-t-3xl sm:rounded-3xl px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-7 shadow-2xl z-10 select-none text-neutral-800 max-h-[92dvh] overflow-y-auto overscroll-contain"
           >
             {/* Header Modal */}
             <header className="flex items-center justify-between mb-6">

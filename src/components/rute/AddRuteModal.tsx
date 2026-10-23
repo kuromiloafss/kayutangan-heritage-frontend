@@ -63,7 +63,7 @@ export default function AddRuteModal({
     <>
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -80,11 +80,11 @@ export default function AddRuteModal({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
-              className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl z-10 text-neutral-800 my-8"
+              className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-8 shadow-2xl z-10 text-neutral-800 max-h-[92dvh] overflow-y-auto overscroll-contain"
             >
               <header className="flex items-start justify-between mb-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-700 mt-0.5">
+                  <div className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-700 mt-0.5">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                     </svg>
@@ -140,7 +140,7 @@ export default function AddRuteModal({
                   <button
                     type="button"
                     onClick={() => setIsCategoryModalOpen(true)}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#f6f7f8] border border-neutral-200/80 rounded-xl text-xs text-left focus:outline-none focus:ring-2 focus:ring-[#718255] transition cursor-pointer"
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#f6f7f8] border border-neutral-200/80 rounded-xl text-base sm:text-xs text-left focus:outline-none focus:ring-2 focus:ring-[#718255] transition cursor-pointer"
                   >
                     <span className={category ? "text-neutral-800 font-medium" : "text-neutral-400"}>
                       {category || "Pilih Kategori Rute"}
@@ -192,7 +192,7 @@ export default function AddRuteModal({
                             fill
                             className="object-cover rounded-xl"
                           />
-                          <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[11px] font-medium">
+                          <div className="absolute inset-0 bg-black/35 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition flex items-center justify-center text-white text-[11px] font-medium">
                             Ganti Gambar
                           </div>
                         </div>
@@ -238,13 +238,13 @@ export default function AddRuteModal({
                   </div>
                 </div>
 
-                <footer className="flex items-center justify-end gap-2.5 pt-4">
+                <footer className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-4">
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={handleClose}
-                    className="px-6 py-2 text-xs font-medium text-neutral-600 bg-white border border-neutral-300 rounded-xl hover:bg-neutral-50 transition cursor-pointer"
+                    className="px-6 py-3 sm:py-2 text-sm sm:text-xs font-medium text-neutral-600 bg-white border border-neutral-300 rounded-xl hover:bg-neutral-50 transition cursor-pointer"
                   >
                     Batal
                   </motion.button>
@@ -252,7 +252,7 @@ export default function AddRuteModal({
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     type="submit"
-                    className="px-6 py-2 text-xs font-medium text-white bg-[#718255] hover:bg-[#607044] rounded-xl shadow-sm transition cursor-pointer"
+                    className="px-6 py-3 sm:py-2 text-sm sm:text-xs font-medium text-white bg-[#718255] hover:bg-[#607044] rounded-xl shadow-sm transition cursor-pointer"
                   >
                     Simpan
                   </motion.button>

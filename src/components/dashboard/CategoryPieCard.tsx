@@ -8,7 +8,7 @@ export default function CategoryPieCard() {
         <p className="text-[11px] text-neutral-400">Perbandingan jumlah warlok dan turis.</p>
       </header>
 
-      <div className="h-44 w-full flex items-center justify-around bg-neutral-50/60 rounded-xl border border-dashed border-neutral-200 px-4">
+      <div className="h-44 w-full flex items-center justify-around gap-4 bg-neutral-50/60 rounded-xl border border-dashed border-neutral-200 px-4">
         <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#6573dd] to-[#60c4a4] shrink-0" />
         <div className="space-y-2 text-xs">
           <div className="flex items-center gap-2">

@@ -25,7 +25,7 @@ export default function PendapatanHeader({
             </svg>
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[#2a3821] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#2a3821] tracking-tight">
               Laporan Pendapatan
             </h1>
             <p className="text-xs text-neutral-400 mt-0.5">
@@ -34,7 +34,7 @@ export default function PendapatanHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 self-end sm:self-auto">
+        <div className="flex items-center gap-3 self-start sm:self-auto">
           {/* Tombol Pilih Periode */}
           <motion.button
             whileHover={{ scale: 1.02 }}
@@ -53,7 +53,7 @@ export default function PendapatanHeader({
           </motion.button>
 
           {/* Profil Admin */}
-          <div className="flex items-center gap-2 bg-white border border-neutral-200/80 px-3 py-1.5 rounded-full shadow-xs">
+          <div className="hidden sm:flex shrink-0 items-center gap-2 bg-white border border-neutral-200/80 px-3 py-1.5 rounded-full shadow-xs">
             <div className="w-6 h-6 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-600">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />

@@ -29,7 +29,7 @@ export default function PendapatanTransactionTable() {
   });
 
   return (
-    <article className="bg-white rounded-3xl p-6 sm:p-7 border border-neutral-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)] relative z-10">
+    <article className="bg-white rounded-3xl p-4 sm:p-7 border border-neutral-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)] relative z-10">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <h2 className="text-sm font-bold text-neutral-800">
@@ -43,7 +43,7 @@ export default function PendapatanTransactionTable() {
         <select
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
-          className="px-3.5 py-1.5 bg-white border border-neutral-200/90 rounded-xl text-xs text-neutral-600 focus:outline-none focus:ring-1 focus:ring-[#718255] cursor-pointer"
+          className="w-full sm:w-auto px-3.5 py-2.5 sm:py-1.5 bg-white border border-neutral-200/90 rounded-xl text-xs text-neutral-600 focus:outline-none focus:ring-1 focus:ring-[#718255] cursor-pointer"
         >
           <option value="all">Semua Transaksi</option>
           <option value="warlok">Warlok</option>
@@ -51,7 +51,40 @@ export default function PendapatanTransactionTable() {
         </select>
       </header>
 
-      <div className="overflow-x-auto">
+      {/* Tampilan Kartu (Mobile) */}
+      <ul className="md:hidden divide-y divide-neutral-100">
+        {filteredData.map((item) => (
+          <li key={item.id} className="py-3 first:pt-0 last:pb-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-neutral-800 truncate">
+                  {item.buyerName}
+                </p>
+                <p className="text-[11px] text-neutral-400 mt-0.5">
+                  {item.ticketCode} · {item.date}
+                </p>
+              </div>
+              <p className="text-sm font-semibold text-neutral-800 shrink-0">
+                {item.price}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+              <span className="inline-block px-2.5 py-0.5 bg-neutral-100/90 text-neutral-600 rounded-full text-[11px] font-medium border border-neutral-200/50">
+                {item.category}
+              </span>
+              <span className="inline-block px-2.5 py-0.5 bg-neutral-100/90 text-neutral-600 rounded-full text-[11px] font-medium border border-neutral-200/50">
+                {item.paymentMethod}
+              </span>
+              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#6f8054] text-white">
+                {item.status}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* Tampilan Tabel (Tablet & Desktop) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-[#2b3a24] text-white text-xs font-semibold rounded-xl">

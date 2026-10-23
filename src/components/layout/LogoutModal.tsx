@@ -17,7 +17,7 @@ export default function LogoutModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
           {/* Backdrop Blur Gelap */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -42,7 +42,7 @@ export default function LogoutModal({
               damping: 25,
               stiffness: 300,
             }}
-            className="relative w-full max-w-sm bg-white rounded-3xl p-6 sm:p-8 shadow-2xl z-10 text-center select-none"
+            className="relative w-full max-w-sm bg-white rounded-t-3xl sm:rounded-3xl px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-8 shadow-2xl z-10 text-center select-none max-h-[92dvh] overflow-y-auto overscroll-contain"
           >
             {/* Tombol Tutup (Silang) */}
             <button
@@ -101,7 +101,7 @@ export default function LogoutModal({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={onClose}
-                className="py-2.5 px-4 text-xs font-semibold text-neutral-700 bg-white border border-neutral-300 rounded-xl hover:bg-neutral-50 transition cursor-pointer"
+                className="py-3 sm:py-2.5 px-4 text-sm sm:text-xs font-semibold text-neutral-700 bg-white border border-neutral-300 rounded-xl hover:bg-neutral-50 transition cursor-pointer"
               >
                 Batal
               </motion.button>
@@ -110,7 +110,7 @@ export default function LogoutModal({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={onConfirm}
-                className="py-2.5 px-4 text-xs font-semibold text-white bg-[#718255] hover:bg-[#5f6f45] rounded-xl shadow-xs transition cursor-pointer"
+                className="py-3 sm:py-2.5 px-4 text-sm sm:text-xs font-semibold text-white bg-[#718255] hover:bg-[#5f6f45] rounded-xl shadow-xs transition cursor-pointer"
               >
                 Logout
               </motion.button>

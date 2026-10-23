@@ -42,7 +42,7 @@ export default function PlacesHeader({
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-[#2a3821] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#2a3821] tracking-tight">
                 Kelola Tempat
               </h1>
               <p className="text-xs text-neutral-400 mt-0.5">
@@ -57,7 +57,7 @@ export default function PlacesHeader({
             whileTap={{ scale: 0.98 }}
             type="button"
             onClick={onAddClick}
-            className="flex items-center gap-2 bg-[#2b3a24] hover:bg-[#212d1b] text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-sm transition-colors cursor-pointer self-start sm:self-auto"
+            className="flex items-center gap-2 bg-[#2b3a24] hover:bg-[#212d1b] text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-sm transition-colors cursor-pointer w-full sm:w-auto justify-center py-3 sm:py-2.5"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -80,7 +80,7 @@ export default function PlacesHeader({
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari tempat, pengguna, atau laporan..."
-              className="w-full pl-11 pr-4 py-2.5 bg-white border border-neutral-200/90 rounded-2xl text-xs text-neutral-700 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] transition shadow-sm"
+              className="w-full pl-11 pr-4 py-3 sm:py-2.5 bg-white border border-neutral-200/90 rounded-2xl text-xs text-neutral-700 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] transition shadow-sm"
             />
           </div>
 
@@ -91,7 +91,7 @@ export default function PlacesHeader({
               whileTap={{ scale: 0.99 }}
               type="button"
               onClick={() => setIsCategoryModalOpen(true)}
-              className={`w-full flex items-center justify-between px-4 py-2.5 bg-white border rounded-2xl text-xs shadow-sm hover:bg-neutral-50 transition cursor-pointer ${
+              className={`w-full flex items-center justify-between px-4 py-3 sm:py-2.5 bg-white border rounded-2xl text-base sm:text-xs shadow-sm hover:bg-neutral-50 transition cursor-pointer ${
                 isFiltered
                   ? "border-[#718255] text-[#2a3821] font-semibold"
                   : "border-neutral-200/90 text-neutral-600"

@@ -15,7 +15,7 @@ export default function Login() {
   };
 
   return (
-    <main className="w-screen h-screen min-h-screen overflow-hidden grid grid-cols-1 md:grid-cols-2 bg-[#f8f7f2]">
+    <main className="w-full min-h-dvh md:h-dvh md:overflow-hidden grid grid-cols-1 md:grid-cols-2 bg-[#f8f7f2]">
       {/* SISI KIRI */}
       <motion.aside
         initial={{ opacity: 0, x: -30 }}
@@ -44,19 +44,35 @@ export default function Login() {
       </motion.aside>
 
       {/* SISI KANAN */}
-      <section className="relative flex flex-col justify-center items-center h-full px-8 sm:px-16 md:px-14 lg:px-20 bg-[#f8f7f2] z-0 overflow-hidden">
+      <section className="relative flex flex-col justify-center items-center min-h-dvh md:min-h-0 md:h-full px-6 sm:px-16 md:px-14 lg:px-20 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] md:py-0 bg-[#f8f7f2] z-0 overflow-hidden">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.1 }}
           className="w-full max-w-lg relative z-20 pb-16"
         >
+          {/* Logo (Mobile) - sisi kiri disembunyikan di layar kecil */}
+          <div className="md:hidden flex flex-col items-center text-center mb-10">
+            <div className="relative w-20 h-14 mb-1">
+              <Image alt="Logo Kampoeng Heritage" className="object-contain" fill priority src="/images/logo_login.png"/>
+            </div>
+            <p className="text-[11px] font-semibold tracking-[0.25em] text-[#2c3d25] uppercase">
+              KAMPOENG HERITAGE
+            </p>
+            <span
+              className="text-3xl text-[#2c3d25] italic font-serif font-normal tracking-wide"
+              style={{ fontFamily: "'Playfair Display', 'Georgia', serif" }}
+            >
+              Kayutangan
+            </span>
+          </div>
+
           <header className="mb-8">
-            <h1 className="text-3xl lg:text-4xl font-bold text-[#2a3821] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2a3821] tracking-tight">
               Login Admin
             </h1>
-            <p className="text-base text-neutral-400 mt-2 font-normal">
-              Masuk untuk mengakses dahboard admin.
+            <p className="text-sm sm:text-base text-neutral-400 mt-2 font-normal">
+              Masuk untuk mengakses dashboard admin.
             </p>
           </header>
 
@@ -72,6 +88,7 @@ export default function Login() {
                 id="identifier"
                 name="identifier"
                 type="text"
+                autoComplete="username"
                 required
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
@@ -91,6 +108,7 @@ export default function Login() {
                 id="password"
                 name="password"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -110,7 +128,7 @@ export default function Login() {
           </form>
         </motion.div>
 
-        <figure className="absolute bottom-0 left-0 right-0 w-full h-[28vh] sm:h-[32vh] pointer-events-none opacity-30 select-none z-10 flex items-end">
+        <figure className="absolute bottom-0 left-0 right-0 w-full h-[22vh] sm:h-[32vh] pointer-events-none opacity-30 select-none z-10 flex items-end">
           <div className="relative w-full h-full">
             <Image alt="Pattern Heritage" className="object-contain object-bottom" fill priority src="/images/pattern.png"/>
           </div>

@@ -13,6 +13,7 @@ export default function Sidebar() {
 
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState<boolean>(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   const menuItems = [
     {
@@ -82,6 +83,7 @@ export default function Sidebar() {
   ];
 
   const handleTabClick = (id: string) => {
+    setIsMobileMenuOpen(false);
     if (id === "dashboard") {
       router.push("/dashboard");
     } else {
@@ -99,7 +101,7 @@ export default function Sidebar() {
       <motion.aside
         animate={{ width: isCollapsed ? 80 : 256 }}
         transition={{ duration: 0.35, ease: "easeInOut" }}
-        className="relative bg-[#2b3a24] text-[#cfd7c7] flex flex-col justify-between h-screen sticky top-0 py-6 shadow-xl select-none z-30 shrink-0"
+        className="relative bg-[#2b3a24] text-[#cfd7c7] hidden md:flex flex-col justify-between h-dvh sticky top-0 py-6 shadow-xl select-none z-30 shrink-0"
       >
         <motion.button
           type="button"
@@ -218,6 +220,133 @@ export default function Sidebar() {
           </motion.button>
         </footer>
       </motion.aside>
+
+      {/* Header Mobile (layar < md) */}
+      <header className="md:hidden sticky top-0 z-30 shrink-0 bg-[#2b3a24] text-white shadow-md pt-[env(safe-area-inset-top)] select-none">
+        <div className="flex items-center justify-between gap-3 h-14 px-3">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Buka menu"
+            aria-expanded={isMobileMenuOpen}
+            className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-[#384a30] active:bg-[#384a30] transition-colors cursor-pointer"
+          >
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div className="relative flex-1 h-9">
+            <Image
+              src="/images/logo_dashboard.png"
+              alt="Logo Kampoeng Heritage Kayutangan"
+              fill
+              priority
+              className="object-contain object-left"
+            />
+          </div>
+
+          <div
+            aria-label="Admin"
+            className="w-9 h-9 rounded-full bg-[#6f8054] flex items-center justify-center shrink-0"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      {/* Drawer Menu Mobile */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <div className="md:hidden fixed inset-0 z-40">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+            />
+
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu navigasi"
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              className="absolute inset-y-0 left-0 w-[80%] max-w-xs bg-[#2b3a24] text-[#cfd7c7] flex flex-col justify-between shadow-2xl select-none pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+            >
+              <div className="min-h-0 overflow-y-auto">
+                <header className="mb-6 flex items-center justify-between gap-2 px-4">
+                  <div className="relative flex-1 h-11">
+                    <Image
+                      src="/images/logo_dashboard.png"
+                      alt="Logo Kampoeng Heritage Kayutangan"
+                      fill
+                      className="object-contain object-left"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    aria-label="Tutup menu"
+                    className="w-10 h-10 flex items-center justify-center rounded-xl text-[#d1d8cb] hover:bg-[#384a30] transition-colors cursor-pointer shrink-0"
+                  >
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </header>
+
+                <nav aria-label="Menu Utama Mobile" className="px-3">
+                  <ul className="space-y-1">
+                    {menuItems.map((item) => {
+                      const isActive = currentTab === item.id;
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => handleTabClick(item.id)}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-left transition-colors cursor-pointer ${
+                              isActive
+                                ? "bg-[#6f8054] text-white shadow-sm"
+                                : "text-[#d1d8cb] hover:bg-[#384a30] active:bg-[#384a30] hover:text-white"
+                            }`}
+                          >
+                            {item.icon}
+                            <span className="truncate">{item.name}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </nav>
+              </div>
+
+              <footer className="pt-4 mt-4 border-t border-[#3e4f37] px-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setIsLogoutModalOpen(true);
+                  }}
+                  className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-[#d1d8cb] hover:bg-red-950/40 hover:text-red-300 transition-colors cursor-pointer"
+                >
+                  <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  <span>Logout</span>
+                </button>
+              </footer>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Dialog Pop-up Konfirmasi Logout */}
       <LogoutModal

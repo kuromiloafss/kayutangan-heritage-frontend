@@ -25,7 +25,7 @@ export default function TicketHeader({
         {/* Header Judul & Profil Admin */}
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#2a3821] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#2a3821] tracking-tight">
               Kelola Tiket
             </h1>
             <p className="text-xs text-neutral-400 mt-0.5">
@@ -33,7 +33,7 @@ export default function TicketHeader({
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 bg-white border border-neutral-200/80 px-3.5 py-1.5 rounded-full shadow-xs">
+          <div className="hidden sm:flex shrink-0 items-center gap-2.5 bg-white border border-neutral-200/80 px-3.5 py-1.5 rounded-full shadow-xs">
             <div className="w-6 h-6 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-600">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -56,7 +56,7 @@ export default function TicketHeader({
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari kode tiket atau nama pengguna..."
-              className="w-full pl-11 pr-4 py-2.5 bg-white border border-neutral-200/90 rounded-2xl text-xs text-neutral-700 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] transition shadow-xs"
+              className="w-full pl-11 pr-4 py-3 sm:py-2.5 bg-white border border-neutral-200/90 rounded-2xl text-xs text-neutral-700 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] transition shadow-xs"
             />
           </div>
 
@@ -66,7 +66,7 @@ export default function TicketHeader({
               whileTap={{ scale: 0.99 }}
               type="button"
               onClick={() => setIsPeriodModalOpen(true)}
-              className="w-full flex items-center justify-between px-4 py-2.5 bg-white border border-neutral-200/90 rounded-2xl text-xs text-neutral-600 shadow-xs hover:bg-neutral-50 transition cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-3 sm:py-2.5 bg-white border border-neutral-200/90 rounded-2xl text-base sm:text-xs text-neutral-600 shadow-xs hover:bg-neutral-50 transition cursor-pointer"
             >
               <div className="flex items-center gap-2 text-neutral-500 truncate">
                 <svg className="w-4 h-4 text-neutral-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
