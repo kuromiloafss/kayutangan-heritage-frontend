@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import Image from "next/image";
-import Sidebar from "@/components/layout/Sidebar";
+import Sidebar from "./_components/Sidebar";
 
 export default function DashboardLayout({
   children,
