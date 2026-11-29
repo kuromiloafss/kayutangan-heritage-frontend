@@ -29,7 +29,7 @@ export default function TicketHeader({
               Kelola Tiket
             </h1>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Pantau semua transaksi tiket yang masuk
+              Daftar tiket, transaksi pembayaran, dan scanner QR
             </p>
           </div>
 
@@ -55,7 +55,7 @@ export default function TicketHeader({
               type="text"
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Cari kode tiket atau nama pengguna..."
+              placeholder="Cari kode tiket, nomor transaksi, atau nama..."
               className="w-full pl-11 pr-4 py-3 sm:py-2.5 bg-white border border-neutral-200/90 rounded-2xl text-xs text-neutral-700 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] transition shadow-xs"
             />
           </div>

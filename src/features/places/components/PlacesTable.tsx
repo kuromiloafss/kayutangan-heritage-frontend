@@ -4,16 +4,38 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import RowActions from "@/components/shared/RowActions";
-import TablePagination from "@/components/ui/TablePagination";
+import { STATUS_STYLE } from "@/lib/jadwal";
+import TablePagination, { paginationProps } from "@/components/ui/TablePagination";
+import type { PaginationState } from "@/hooks/usePagination";
 import type { PlaceItem } from "@/types/places.types";
 
 interface PlacesTableProps {
   data: PlaceItem[];
   onEdit?: (place: PlaceItem) => void;
   onDelete?: (id: number) => void;
+  pagination: PaginationState;
+  /** Klik badge status untuk Aktif <-> Nonaktif. */
+  onToggleStatus?: (item: PlaceItem) => void;
+  /** Buka detail (galeri, jam operasional, ulasan). */
+  onView?: (item: PlaceItem) => void;
 }
 
-export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps) {
+/** Badge Buka / Akan Tutup / Tutup dari backend (zona Asia/Jakarta). */
+function JamBadge({ item }: { item: PlaceItem }) {
+  const s = item.statusOperasional;
+  if (!s) return null;
+  return (
+    <span
+      title={s.keterangan}
+      data-testid="status-operasional"
+      className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${STATUS_STYLE[s.status]}`}
+    >
+      {s.label}
+    </span>
+  );
+}
+
+export default function PlacesTable({ data, onEdit, onDelete, pagination, onToggleStatus, onView }: PlacesTableProps) {
   return (
     <article className="bg-white rounded-3xl p-4 sm:p-7 border border-neutral-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)] relative z-10">
       {/* Tampilan Kartu (Mobile) */}
@@ -25,6 +47,7 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
                 src={item.image}
                 alt={item.name}
                 fill
+                unoptimized={item.image.startsWith("/uploads/")}
                 className="object-cover"
               />
             </div>
@@ -36,7 +59,11 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
                 <span className="inline-block px-2.5 py-0.5 bg-neutral-100/90 text-neutral-600 rounded-full text-[11px] font-medium border border-neutral-200/50">
                   {item.category}
                 </span>
-                <span
+                <button
+ type="button"
+ onClick={() => onToggleStatus?.(item)}
+ disabled={!onToggleStatus}
+ title={onToggleStatus ? "Klik untuk mengubah status" : undefined}
                   className={`inline-block shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                     item.status === "Aktif"
                       ? "bg-[#6f8054] text-white"
@@ -44,12 +71,14 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
                   }`}
                 >
                   {item.status}
-                </span>
+                </button>
+                <JamBadge item={item} />
               </div>
             </div>
             <RowActions
               label="Tempat"
               variant="card"
+              mapAction={onView ? { title: "Lihat Detail Tempat", onClick: () => onView(item) } : undefined}
               onEdit={() => onEdit && onEdit(item)}
               onDelete={() => onDelete && onDelete(item.id)}
             />
@@ -66,6 +95,7 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
               <th className="pb-4 font-semibold w-28">Gambar</th>
               <th className="pb-4 font-semibold">Nama Tempat</th>
               <th className="pb-4 font-semibold text-center">Kategori</th>
+              <th className="pb-4 font-semibold text-center">Jam Operasional</th>
               <th className="pb-4 font-semibold text-center">Status</th>
               <th className="pb-4 font-semibold text-center w-28">Aksi</th>
             </tr>
@@ -79,7 +109,7 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
               >
                 {/* Kolom No */}
                 <td className="py-4 text-center text-neutral-600 font-medium">
-                  {index + 1}
+                  {pagination.offset + index + 1}
                 </td>
 
                 {/* Kolom Gambar Thumbnail */}
@@ -89,6 +119,7 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
                       src={item.image}
                       alt={item.name}
                       fill
+                      unoptimized={item.image.startsWith("/uploads/")}
                       className="object-cover"
                     />
                   </div>
@@ -106,9 +137,21 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
                   </span>
                 </td>
 
+                {/* Kolom Jam Operasional */}
+                <td className="py-4 text-center">
+                  <JamBadge item={item} />
+                  {item.statusOperasional && (
+                    <p className="text-[10px] text-neutral-400 mt-1">{item.statusOperasional.keterangan}</p>
+                  )}
+                </td>
+
                 {/* Kolom Status Badge */}
                 <td className="py-4 text-center">
-                  <span
+                  <button
+ type="button"
+ onClick={() => onToggleStatus?.(item)}
+ disabled={!onToggleStatus}
+ title={onToggleStatus ? "Klik untuk mengubah status" : undefined}
                     className={`inline-block px-4 py-1 rounded-full text-[11px] font-medium ${
                       item.status === "Aktif"
                         ? "bg-[#6f8054] text-white"
@@ -116,7 +159,7 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
                     }`}
                   >
                     {item.status}
-                  </span>
+                  </button>
                 </td>
 
                 {/* Kolom Aksi (Edit & Hapus) */}
@@ -124,6 +167,7 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
                   <RowActions
                     label="Tempat"
                     variant="table"
+                    mapAction={onView ? { title: "Lihat Detail Tempat", onClick: () => onView(item) } : undefined}
                     onEdit={() => onEdit && onEdit(item)}
                     onDelete={() => onDelete && onDelete(item.id)}
                   />
@@ -135,7 +179,7 @@ export default function PlacesTable({ data, onEdit, onDelete }: PlacesTableProps
       </div>
 
       {/* Bagian Bawah: Informasi Data & Pagination Semantik */}
-      <TablePagination summary="Menampilkan 1-5 dari 28 detail" totalPages={5} />
+      <TablePagination {...paginationProps(pagination)} />
     </article>
   );
 }

@@ -2,12 +2,16 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { mockTransactions } from "../data/transactions.mock";
+import type { TransaksiItem } from "@/types/pendapatan.types";
 
-export default function PendapatanTransactionTable() {
+interface PendapatanTransactionTableProps {
+  data?: TransaksiItem[];
+}
+
+export default function PendapatanTransactionTable({ data = [] }: PendapatanTransactionTableProps) {
   const [filterCategory, setFilterCategory] = useState<string>("all");
 
-  const filteredData = mockTransactions.filter((item) => {
+  const filteredData = data.filter((item) => {
     if (filterCategory === "all") return true;
     return item.category.toLowerCase() === filterCategory.toLowerCase();
   });

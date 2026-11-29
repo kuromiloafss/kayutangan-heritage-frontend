@@ -2,16 +2,42 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
+import { errorMessage } from "@/lib/api/client";
+import { authService } from "@/services/transaksi.service";
+
+/** Tujuan setelah login: hanya path internal dashboard (cegah open redirect). */
+const tujuanAman = (next: string | null) => (next && /^\/dashboard(\/[a-z0-9-]+)*\/?$/.test(next) ? next : "/dashboard");
+
+const PESAN_ALASAN: Record<string, string> = {
+  sesi: "Sesi Anda berakhir atau tidak valid. Silakan login kembali.",
+  server: "Server sedang tidak dapat dihubungi. Coba login lagi sebentar lagi.",
+};
 
 export default function LoginView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const alasan = searchParams?.get("alasan");
   const [identifier, setIdentifier] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  // Login lewat BFF Next.js: token disimpan di cookie httpOnly, hanya role admin.
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Data Login:", { identifier, password });
-    window.location.href = "/dashboard";
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      await authService.login(identifier.trim(), password);
+      router.replace(tujuanAman(searchParams?.get("next") ?? null));
+      router.refresh();
+    } catch (err) {
+      setError(errorMessage(err));
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -69,16 +95,16 @@ export default function LoginView() {
 
           <header className="mb-8">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2a3821] tracking-tight">
-              Login Admin
+              Masuk Admin
             </h1>
             <p className="text-sm sm:text-base text-neutral-400 mt-2 font-normal">
-              Masuk untuk mengakses dashboard admin.
+              Masuk untuk mengakses dasbor admin.
             </p>
           </header>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="relative flex items-center">
-              <label htmlFor="identifier" className="sr-only">Email atau Username</label>
+              <label htmlFor="identifier" className="sr-only">Email atau nama pengguna</label>
               <span className="absolute left-5 text-neutral-400 pointer-events-none">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -92,13 +118,13 @@ export default function LoginView() {
                 required
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="Email atau Username"
+                placeholder="Email atau nama pengguna"
                 className="w-full pl-14 pr-5 py-3.5 bg-[#f3f4f6] border border-neutral-200/90 rounded-2xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] focus:bg-white transition-all text-base shadow-sm"
               />
             </div>
 
             <div className="relative flex items-center">
-              <label htmlFor="password" className="sr-only">Password</label>
+              <label htmlFor="password" className="sr-only">Kata sandi</label>
               <span className="absolute left-5 text-neutral-400 pointer-events-none">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -112,18 +138,30 @@ export default function LoginView() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password"
+                placeholder="Kata sandi"
                 className="w-full pl-14 pr-5 py-3.5 bg-[#f3f4f6] border border-neutral-200/90 rounded-2xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] focus:bg-white transition-all text-base shadow-sm"
               />
             </div>
+
+            {!error && alasan && PESAN_ALASAN[alasan] && (
+              <p role="status" className="text-sm text-amber-700 font-medium px-1">
+                {PESAN_ALASAN[alasan]}
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="text-sm text-red-600 font-medium px-1">
+                {error}
+              </p>
+            )}
 
             <motion.button
               whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.985 }}
               type="submit"
-              className="w-full py-3.5 px-6 bg-[#718255] hover:bg-[#607044] text-white font-semibold rounded-2xl transition duration-200 shadow-md shadow-[#718255]/25 text-base mt-2 cursor-pointer"
+              disabled={isSubmitting}
+              className="w-full py-3.5 px-6 bg-[#718255] hover:bg-[#607044] text-white font-semibold rounded-2xl transition duration-200 shadow-md shadow-[#718255]/25 text-base mt-2 cursor-pointer disabled:opacity-70 disabled:cursor-wait"
             >
-              Login
+              {isSubmitting ? "Memproses..." : "Masuk"}
             </motion.button>
           </form>
         </motion.div>

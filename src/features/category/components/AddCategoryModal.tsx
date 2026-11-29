@@ -2,37 +2,37 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { CategoryFormData } from "@/types/category.types";
+import type { CategoryData, CategoryFormData } from "@/types/category.types";
+import { KATEGORI_ICONS, resolveKategoriIcon, type KategoriIconOption } from "@/lib/kategoriIcons";
 
 interface AddCategoryModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (formData: CategoryFormData) => void;
+  /** Kategori yang diedit; kosong = mode tambah. Beri `key` berbeda per item. */
+  initialData?: CategoryData | null;
 }
 
-interface AvailableIcon {
-  id: string;
-  label: string;
-  icon: string;
-}
-
-const AVAILABLE_ICONS: AvailableIcon[] = [
-  { id: "all", label: "Semua", icon: "🍽️" },
-  { id: "spot_foto", label: "Spot Foto", icon: "📷" },
-  { id: "kuliner", label: "Kuliner", icon: "🍴" },
-  { id: "cafe", label: "Cafe", icon: "☕" },
-  { id: "cinderamata", label: "Cinderamata", icon: "🎁" },
-  { id: "sejarah", label: "Sejarah", icon: "🏛️" },
-];
 
 export default function AddCategoryModal({
   isOpen,
   onClose,
   onSubmit,
+  initialData,
 }: AddCategoryModalProps) {
-  const [name, setName] = useState<string>("");
-  const [description, setDescription] = useState<string>("");
-  const [selectedIcon, setSelectedIcon] = useState<string>("🏛️");
+  const initial = {
+    name: initialData?.name ?? "",
+    description: initialData?.description ?? "",
+    // Kategori lama tanpa ikon / ikon tak dikenali -> ikon sesuai nama.
+    icon: initialData ? resolveKategoriIcon(initialData.icon, initialData.name) : "🏛️",
+  };
+  // Ikon tersimpan yang tidak ada di daftar tetap bisa dipertahankan.
+  const iconOptions: KategoriIconOption[] = KATEGORI_ICONS.some((o) => o.icon === initial.icon)
+    ? KATEGORI_ICONS
+    : [{ id: "saat_ini", label: "Ikon saat ini", icon: initial.icon, keywords: [] }, ...KATEGORI_ICONS];
+  const [name, setName] = useState<string>(initial.name);
+  const [description, setDescription] = useState<string>(initial.description);
+  const [selectedIcon, setSelectedIcon] = useState<string>(initial.icon);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,9 +45,9 @@ export default function AddCategoryModal({
   };
 
   const handleClose = () => {
-    setName("");
-    setDescription("");
-    setSelectedIcon("🏛️");
+    setName(initial.name);
+    setDescription(initial.description);
+    setSelectedIcon(initial.icon);
     onClose();
   };
 
@@ -82,7 +82,7 @@ export default function AddCategoryModal({
                   id="modal-add-category-title"
                   className="text-xl font-bold text-[#2a3821] tracking-tight"
                 >
-                  Tambah Kategori
+                  {initialData ? "Ubah Kategori" : "Tambah Kategori"}
                 </h2>
                 <p className="text-xs text-neutral-400 mt-1 font-normal">
                   Lengkapi informasi kategori tempat.
@@ -155,13 +155,22 @@ export default function AddCategoryModal({
                     <label className="block text-xs font-semibold text-neutral-700 mb-2">
                       Ikon Kategori
                     </label>
-                    <div className="grid grid-cols-4 gap-2 bg-[#f6f7f8] border border-neutral-200/80 rounded-2xl p-3">
-                      {AVAILABLE_ICONS.map((item) => {
+                    <div
+                      role="radiogroup"
+                      aria-label="Ikon kategori"
+                      data-testid="pilihan-ikon-kategori"
+                      className="grid grid-cols-3 sm:grid-cols-4 gap-2 bg-[#f6f7f8] border border-neutral-200/80 rounded-2xl p-3 max-h-64 overflow-y-auto"
+                    >
+                      {iconOptions.map((item) => {
                         const isSelected = selectedIcon === item.icon;
                         return (
                           <button
                             key={item.id}
                             type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            title={item.label}
+                            data-testid={`ikon-${item.id}`}
                             onClick={() => setSelectedIcon(item.icon)}
                             className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
                               isSelected
@@ -170,7 +179,7 @@ export default function AddCategoryModal({
                             }`}
                           >
                             <span className="text-lg mb-1">{item.icon}</span>
-                            <span className="text-[10px] font-medium text-neutral-600 truncate max-w-full">
+                            <span className="text-[10px] font-medium text-neutral-600 text-center leading-tight line-clamp-2 max-w-full">
                               {item.label}
                             </span>
                           </button>
@@ -184,7 +193,7 @@ export default function AddCategoryModal({
                 <div className="md:col-span-5 h-full">
                   <div className="bg-[#f6f7f8] border border-neutral-200/80 rounded-2xl p-6 flex flex-col items-center justify-center text-center min-h-[200px] md:min-h-[290px] h-full">
                     <span className="text-[11px] font-semibold text-neutral-500 self-start mb-4 md:mb-6">
-                      Preview
+                      Pratinjau
                     </span>
 
                     {/* Circle Avatar Preview Icon */}

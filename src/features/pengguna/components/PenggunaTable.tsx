@@ -3,20 +3,18 @@
 import React from "react";
 import { motion } from "framer-motion";
 import RowActions from "@/components/shared/RowActions";
-import TablePagination from "@/components/ui/TablePagination";
+import TablePagination, { paginationProps } from "@/components/ui/TablePagination";
+import type { PaginationState } from "@/hooks/usePagination";
 import type { UserItem } from "@/types/pengguna.types";
 
 interface PenggunaTableProps {
   data: UserItem[];
   onEdit?: (item: UserItem) => void;
   onDelete?: (id: number) => void;
+  pagination: PaginationState;
 }
 
-export default function PenggunaTable({
-  data,
-  onEdit,
-  onDelete,
-}: PenggunaTableProps) {
+export default function PenggunaTable({ data, onEdit, onDelete, pagination }: PenggunaTableProps) {
   return (
     <article className="bg-white rounded-3xl p-4 sm:p-7 border border-neutral-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)] relative z-10">
       {/* Tampilan Kartu (Mobile) */}
@@ -42,9 +40,12 @@ export default function PenggunaTable({
                 </span>
               </div>
               <p className="text-xs text-neutral-500 mt-0.5 truncate">{item.email}</p>
+              <p className="text-[11px] text-neutral-400 mt-0.5 truncate">
+                {item.phone || "-"} · Admin{item.joinedAt ? ` · sejak ${item.joinedAt}` : ""}
+              </p>
             </div>
             <RowActions
-              label="Pengguna"
+              label="Admin"
               variant="card"
               onEdit={() => onEdit && onEdit(item)}
               onDelete={() => onDelete && onDelete(item.id)}
@@ -61,6 +62,9 @@ export default function PenggunaTable({
               <th className="pb-4 font-semibold w-16 text-center">No</th>
               <th className="pb-4 font-semibold">Nama</th>
               <th className="pb-4 font-semibold">Email</th>
+              <th className="pb-4 font-semibold">No. Telepon</th>
+              <th className="pb-4 font-semibold text-center">Peran</th>
+              <th className="pb-4 font-semibold">Bergabung</th>
               <th className="pb-4 font-semibold text-center w-36">Status</th>
               <th className="pb-4 font-semibold text-center w-28">Aksi</th>
             </tr>
@@ -74,7 +78,7 @@ export default function PenggunaTable({
               >
                 {/* Kolom No */}
                 <td className="py-4 text-center text-neutral-600 font-medium">
-                  {index + 1}
+                  {pagination.offset + index + 1}
                 </td>
 
                 {/* Kolom Nama */}
@@ -86,6 +90,15 @@ export default function PenggunaTable({
                 <td className="py-4 text-neutral-600">
                   {item.email}
                 </td>
+
+                {/* Kolom Telepon, Peran, Bergabung */}
+                <td className="py-4 text-neutral-600">{item.phone || "-"}</td>
+                <td className="py-4 text-center">
+                  <span className="inline-block px-3 py-1 rounded-full text-[11px] font-medium bg-[#eef1e8] text-[#3d4a2c]">
+                    Admin
+                  </span>
+                </td>
+                <td className="py-4 text-neutral-600">{item.joinedAt ?? "-"}</td>
 
                 {/* Kolom Status (Badge Pill Hijau) */}
                 <td className="py-4 text-center">
@@ -103,7 +116,7 @@ export default function PenggunaTable({
                 {/* Kolom Aksi */}
                 <td className="py-4 text-center">
                   <RowActions
-                    label="Pengguna"
+                    label="Admin"
                     variant="table"
                     onEdit={() => onEdit && onEdit(item)}
                     onDelete={() => onDelete && onDelete(item.id)}
@@ -116,7 +129,7 @@ export default function PenggunaTable({
       </div>
 
       {/* Pagination */}
-      <TablePagination summary="Menampilkan 1-5 dari 28 detail" totalPages={5} activeShadow="xs" />
+      <TablePagination activeShadow="xs" {...paginationProps(pagination)} />
     </article>
   );
 }

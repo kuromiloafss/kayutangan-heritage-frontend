@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import CategoryPickerModal from "./CategoryPickerModal";
+import CategoryPickerModal, { type CategoryOption } from "./CategoryPickerModal";
 
 /**
  * Header halaman kelola data (Tempat, Rute, Kategori): judul + tombol tambah,
@@ -18,6 +18,8 @@ interface ManagementHeaderProps {
   selectedCategory: string;
   onCategoryChange: (value: string) => void;
   onAddClick: () => void;
+  /** Kategori dari backend untuk filter. */
+  categoryOptions?: CategoryOption[];
 }
 
 export default function ManagementHeader({
@@ -30,6 +32,7 @@ export default function ManagementHeader({
   selectedCategory,
   onCategoryChange,
   onAddClick,
+  categoryOptions,
 }: ManagementHeaderProps) {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState<boolean>(false);
 
@@ -115,7 +118,7 @@ export default function ManagementHeader({
                 {isFiltered && (
                   <span
                     onClick={handleResetCategory}
-                    title="Reset Kategori"
+                    title="Atur Ulang Kategori"
                     className="p-0.5 rounded-full hover:bg-neutral-200/80 text-neutral-400 hover:text-neutral-700 transition"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -140,6 +143,7 @@ export default function ManagementHeader({
         onClose={() => setIsCategoryModalOpen(false)}
         onSelectCategory={(cat) => onCategoryChange(cat)}
         selectedCategory={selectedCategory}
+        categories={categoryOptions}
       />
     </>
   );

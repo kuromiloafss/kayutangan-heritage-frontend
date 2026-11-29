@@ -2,9 +2,13 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { mockActivities } from "../data/activities.mock";
+import type { ActivityItem } from "@/types/dashboard.types";
 
-export default function RecentActivitiesTable() {
+interface RecentActivitiesTableProps {
+  items?: ActivityItem[];
+}
+
+export default function RecentActivitiesTable({ items = [] }: RecentActivitiesTableProps) {
   return (
     <motion.article
       whileHover={{ y: -2 }}
@@ -16,7 +20,7 @@ export default function RecentActivitiesTable() {
 
       {/* Tampilan Daftar (Mobile) */}
       <ul className="sm:hidden divide-y divide-neutral-100 text-xs">
-        {mockActivities.map((item, index) => (
+        {items.map((item, index) => (
           <li key={index} className="py-2.5 first:pt-0 last:pb-0">
             <p className="text-neutral-700">
               {item.action} <span className="font-semibold">{item.user}</span>
@@ -25,6 +29,10 @@ export default function RecentActivitiesTable() {
           </li>
         ))}
       </ul>
+
+      {items.length === 0 && (
+        <p className="text-xs text-neutral-400 py-4 text-center">Belum ada aktivitas.</p>
+      )}
 
       <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-left text-xs">
@@ -36,7 +44,7 @@ export default function RecentActivitiesTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-50 text-neutral-700">
-            {mockActivities.map((item, index) => (
+            {items.map((item, index) => (
               <motion.tr
                 key={index}
                 whileHover={{ backgroundColor: "rgba(244, 245, 246, 0.6)" }}

@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Build uji E2E (lihat ../e2e/run.js)
+    ".next-e2e/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

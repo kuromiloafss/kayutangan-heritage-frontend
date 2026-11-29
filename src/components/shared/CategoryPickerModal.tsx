@@ -3,7 +3,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-interface CategoryOption {
+export interface CategoryOption {
   id: string;
   name: string;
   icon: string; // Emoji 3D / Icon
@@ -14,6 +14,8 @@ interface CategoryPickerModalProps {
   onClose: () => void;
   onSelectCategory: (categoryName: string) => void;
   selectedCategory?: string;
+  /** Kategori dari backend; tanpa ini memakai daftar bawaan. */
+  categories?: CategoryOption[];
 }
 
 const CATEGORIES: CategoryOption[] = [
@@ -32,7 +34,9 @@ export default function CategoryPickerModal({
   onClose,
   onSelectCategory,
   selectedCategory,
+  categories,
 }: CategoryPickerModalProps) {
+  const options = categories && categories.length > 0 ? categories : CATEGORIES;
   return (
     <AnimatePresence>
       {isOpen && (
@@ -81,7 +85,7 @@ export default function CategoryPickerModal({
 
             {/* Grid 3 Kolom Kartu Kategori */}
             <div className="grid grid-cols-3 gap-3">
-              {CATEGORIES.map((item) => {
+              {options.map((item) => {
                 const isSelected = selectedCategory === item.name;
                 return (
                   <motion.button

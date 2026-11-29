@@ -3,20 +3,18 @@
 import React from "react";
 import { motion } from "framer-motion";
 import RowActions from "@/components/shared/RowActions";
-import TablePagination from "@/components/ui/TablePagination";
+import TablePagination, { paginationProps } from "@/components/ui/TablePagination";
+import type { PaginationState } from "@/hooks/usePagination";
 import type { CategoryData } from "@/types/category.types";
 
 interface CategoryTableProps {
   data: CategoryData[];
   onEdit?: (item: CategoryData) => void;
   onDelete?: (id: number) => void;
+  pagination: PaginationState;
 }
 
-export default function CategoryTable({
-  data,
-  onEdit,
-  onDelete,
-}: CategoryTableProps) {
+export default function CategoryTable({ data, onEdit, onDelete, pagination }: CategoryTableProps) {
   return (
     <article className="bg-white rounded-3xl p-4 sm:p-7 border border-neutral-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)] relative z-10">
       {/* Tampilan Kartu (Mobile) */}
@@ -65,7 +63,7 @@ export default function CategoryTable({
                 className="transition-colors group"
               >
                 <td className="py-4 text-center text-neutral-600 font-medium">
-                  {index + 1}
+                  {pagination.offset + index + 1}
                 </td>
 
                 <td className="py-4">
@@ -101,7 +99,7 @@ export default function CategoryTable({
         </table>
       </div>
 
-      <TablePagination summary="Menampilkan 1-5 dari 28 detail" totalPages={5} />
+      <TablePagination {...paginationProps(pagination)} />
     </article>
   );
 }

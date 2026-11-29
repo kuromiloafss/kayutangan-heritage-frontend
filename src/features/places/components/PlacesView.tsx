@@ -5,8 +5,11 @@ import { motion } from "framer-motion";
 import ManagementHeader from "@/components/shared/ManagementHeader";
 import { pageEnterVariants } from "@/lib/animations";
 import { usePlaces } from "@/hooks/usePlaces";
+import { usePagination } from "@/hooks/usePagination";
+import DataStatus from "@/components/ui/DataStatus";
 import PlacesTable from "./PlacesTable";
 import AddPlaceModal from "./AddPlaceModal";
+import PlaceDetailModal from "./PlaceDetailModal";
 
 export default function PlacesView() {
   const {
@@ -15,11 +18,20 @@ export default function PlacesView() {
     selectedCategory,
     setSelectedCategory,
     filteredPlaces,
+    categoryOptions,
+    editingPlace,
+    closeEdit,
+    isLoading,
+    error,
+    reload,
     handleEdit,
     handleDelete,
-    handleAddNewPlace,
+    handleToggleStatus,
+    savePlace,
   } = usePlaces();
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const { pageItems, pagination } = usePagination(filteredPlaces);
 
   return (
     <>
@@ -44,20 +56,34 @@ export default function PlacesView() {
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
           onAddClick={() => setIsAddModalOpen(true)}
+          categoryOptions={categoryOptions}
         />
 
+        <DataStatus isLoading={isLoading} error={error} isEmpty={filteredPlaces.length === 0} onRetry={reload} emptyText="Belum ada data tempat." />
+
         <PlacesTable
-          data={filteredPlaces}
+          data={pageItems}
+          pagination={pagination}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          onToggleStatus={handleToggleStatus}
+          onView={(place) => setDetailId(place.id)}
         />
       </motion.section>
 
       <AddPlaceModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onSubmit={handleAddNewPlace}
+        key={editingPlace ? `edit-${editingPlace.id}` : "new"}
+        isOpen={isAddModalOpen || editingPlace !== null}
+        onClose={() => {
+          setIsAddModalOpen(false);
+          closeEdit();
+        }}
+        onSubmit={savePlace}
+        initialData={editingPlace}
+        categories={categoryOptions}
       />
+
+      <PlaceDetailModal placeId={detailId} onClose={() => setDetailId(null)} />
     </>
   );
 }

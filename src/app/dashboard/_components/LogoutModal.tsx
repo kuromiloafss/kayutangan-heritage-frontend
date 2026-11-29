@@ -85,7 +85,7 @@ export default function LogoutModal({
               id="logout-dialog-title"
               className="text-xl font-bold text-[#2a3821] tracking-tight"
             >
-              Konfirmasi Logout
+              Konfirmasi Keluar
             </h2>
             <p
               id="logout-dialog-desc"
@@ -112,7 +112,7 @@ export default function LogoutModal({
                 onClick={onConfirm}
                 className="py-3 sm:py-2.5 px-4 text-sm sm:text-xs font-semibold text-white bg-[#718255] hover:bg-[#5f6f45] rounded-xl shadow-xs transition cursor-pointer"
               >
-                Logout
+                Keluar
               </motion.button>
             </footer>
           </motion.article>

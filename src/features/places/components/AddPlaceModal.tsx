@@ -1,59 +1,170 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import Image from "next/image";
+import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { parseKoordinat } from "@/lib/format";
+import { errorMessage } from "@/lib/api/client";
+import { scheduleFromDto, validateSchedule } from "@/lib/jadwal";
+import { tempatService } from "@/services/katalog.service";
 import { motion, AnimatePresence } from "framer-motion";
 import CategoryPickerModal from "@/components/shared/CategoryPickerModal";
-import type { PlaceFormData } from "@/types/places.types";
+import type { CategoryOption } from "@/components/shared/CategoryPickerModal";
+import type { GalleryItem, PlaceFormData, PlaceItem, SavePlaceResult, ScheduleDraft } from "@/types/places.types";
+import ScheduleEditor from "./ScheduleEditor";
+import GalleryEditor from "./GalleryEditor";
+
+// Leaflet butuh `window`: peta hanya dimuat di browser.
+const LocationPickerMap = dynamic(() => import("@/components/maps/LocationPickerMap"), {
+  ssr: false,
+  loading: () => <div className="w-full h-full flex items-center justify-center text-[11px] text-neutral-400">Memuat peta...</div>,
+});
+
+const fmtCoord = (value: number) => String(Number(value.toFixed(7)));
 
 interface AddPlaceModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (formData: PlaceFormData) => void;
+  /** Menyimpan tempat + galeri; modal menunggu hasilnya. */
+  onSubmit: (
+    formData: PlaceFormData,
+    savedId: number | undefined,
+    onItem: (key: string, patch: Partial<Extract<GalleryItem, { kind: "new" }>>) => void,
+  ) => Promise<SavePlaceResult>;
+  /** Data yang diedit; kosong = mode tambah. Beri `key` berbeda per item. */
+  initialData?: PlaceItem | null;
+  /** Kategori dari backend untuk pilihan kategori. */
+  categories?: CategoryOption[];
 }
 
 export default function AddPlaceModal({
   isOpen,
   onClose,
   onSubmit,
+  initialData,
+  categories,
 }: AddPlaceModalProps) {
-  const [name, setName] = useState<string>("");
-  const [category, setCategory] = useState<string>("");
-  const [description, setDescription] = useState<string>("");
-  const [location, setLocation] = useState<string>("");
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const initial = {
+    name: initialData?.name ?? "",
+    category: initialData?.category ?? "",
+    description: initialData?.description ?? "",
+    location: initialData?.location ?? "",
+  };
+  const initialCoord = parseKoordinat(initial.location);
+  const [name, setName] = useState<string>(initial.name);
+  const [category, setCategory] = useState<string>(initial.category);
+  const [description, setDescription] = useState<string>(initial.description);
+  // Koordinat sebagai teks agar ketikan manual tidak "melompat".
+  const [latText, setLatText] = useState<string>(initialCoord ? fmtCoord(initialCoord.latitude) : "");
+  const [lngText, setLngText] = useState<string>(initialCoord ? fmtCoord(initialCoord.longitude) : "");
+  /** Bertambah saat koordinat diketik → peta mengikuti pin. */
+  const [panKey, setPanKey] = useState<number>(0);
+  const pinValue = parseKoordinat(`${latText}, ${lngText}`);
+
+  const setFromMap = (latitude: number, longitude: number) => {
+    setLatText(fmtCoord(latitude));
+    setLngText(fmtCoord(longitude));
+  };
+  // Jam operasional terjadwal (+ catatan teks lama sebagai pelengkap).
+  const [schedule, setSchedule] = useState<ScheduleDraft>(() => scheduleFromDto(initialData?.jadwal));
+  const [catatanJam, setCatatanJam] = useState<string>(initialData?.jamOperasional ?? "");
+  const [scheduleErrors, setScheduleErrors] = useState<Record<string, string>>({});
+
+  // Galeri: foto tersimpan dimuat dari detail tempat (mode edit).
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [utamaKey, setUtamaKey] = useState<string | null>(null);
+  const [removedFotoIds, setRemovedFotoIds] = useState<number[]>([]);
+  const [galleryLoading, setGalleryLoading] = useState<boolean>(Boolean(initialData));
+  const [galleryError, setGalleryError] = useState<string | null>(null);
+
+  /** ID tempat yang sudah tersimpan (mengulang setelah sebagian foto gagal). */
+  const [savedId, setSavedId] = useState<number | undefined>(undefined);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // State untuk pop-up kategori
   const [isCatModalOpen, setIsCatModalOpen] = useState<boolean>(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!initialData) return;
+    let active = true;
+    tempatService.get(initialData.id).then(
+      (detail) => {
+        if (!active) return;
+        const foto = detail.foto ?? [];
+        const items: GalleryItem[] = foto.map((f) => ({ key: `foto-${f.id}`, kind: "existing", id: f.id, url: f.url_foto }));
+        setGallery(items);
+        const utama = foto.find((f) => f.is_utama) ?? foto[0];
+        setUtamaKey(utama ? `foto-${utama.id}` : null);
+        setSchedule(scheduleFromDto(detail.jadwal_operasional));
+        setGalleryLoading(false);
+      },
+      (error: unknown) => {
+        if (!active) return;
+        setGalleryError(errorMessage(error));
+        setGalleryLoading(false);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [initialData]);
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setImagePreview(URL.createObjectURL(file));
-    }
-  };
+  const patchItem = (key: string, patch: Partial<Extract<GalleryItem, { kind: "new" }>>) =>
+    setGallery((items) => items.map((item) => (item.key === key && item.kind === "new" ? { ...item, ...patch } : item)));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({
-      name,
-      category: category || "Sejarah",
-      description,
-      image: imagePreview || "/images/gereja_kayutangan.png",
-      location,
-    });
-    handleClose();
+    if (saving) return;
+    const errors = validateSchedule(schedule);
+    setScheduleErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setSubmitError("Periksa kembali jam operasional.");
+      return;
+    }
+    // Kategori dikirim sebagai ID (tanpa default diam-diam); kosong = tanpa kategori.
+    const selected = categories?.find((c) => c.name === category);
+    setSaving(true);
+    setSubmitError(null);
+    try {
+      const result = await onSubmit(
+        {
+          name,
+          category,
+          categoryId: selected ? Number(selected.id) : category ? undefined : null,
+          description,
+          location: latText.trim() || lngText.trim() ? `${latText.trim()}, ${lngText.trim()}` : "",
+          catatanJam,
+          schedule,
+          gallery,
+          utamaKey,
+          removedFotoIds,
+        },
+        savedId,
+        patchItem,
+      );
+      setSavedId(result.placeId);
+      setRemovedFotoIds([]);
+      if (result.failed > 0) {
+        setSubmitError(
+          `Tempat tersimpan, tetapi ${result.failed} foto gagal diunggah. Hapus atau biarkan foto bertanda merah lalu Simpan lagi untuk mencoba ulang.`,
+        );
+      } else {
+        setSaving(false);
+        finishClose();
+        return;
+      }
+    } catch (error) {
+      setSubmitError(errorMessage(error));
+    }
+    setSaving(false);
   };
 
-  const handleClose = () => {
-    setName("");
-    setCategory("");
-    setDescription("");
-    setLocation("");
-    setImagePreview(null);
+  const finishClose = () => {
+    gallery.forEach((item) => item.kind === "new" && URL.revokeObjectURL(item.preview));
     onClose();
+  };
+  const handleClose = () => {
+    if (!saving) finishClose();
   };
 
   return (
@@ -81,10 +192,10 @@ export default function AddPlaceModal({
               <header className="flex items-start justify-between mb-6">
                 <div>
                   <h2 className="text-xl font-bold text-[#2a3821] tracking-tight">
-                    Tambah Tempat
+                    {initialData ? "Ubah Tempat" : "Tambah Tempat"}
                   </h2>
                   <p className="text-xs text-neutral-400 mt-1 font-normal">
-                    Isi detail tempat wisata yang akan di tambahkan.
+                    Isi detail tempat wisata yang akan ditambahkan.
                   </p>
                 </div>
 
@@ -148,71 +259,92 @@ export default function AddPlaceModal({
                   />
                 </div>
 
-                {/* 4. Gambar & Lokasi */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                      Gambar
-                    </label>
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleImageChange}
-                      accept="image/*"
-                      className="hidden"
-                    />
-                    <div
-                      onClick={() => fileInputRef.current?.click()}
-                      className="w-full h-36 border border-neutral-200/90 rounded-2xl bg-[#f6f7f8] flex flex-col items-center justify-center p-3 text-center cursor-pointer hover:bg-neutral-100 transition relative overflow-hidden group"
-                    >
-                      {imagePreview ? (
-                        <div className="relative w-full h-full">
-                          <Image
-                            src={imagePreview}
-                            alt="Preview Tempat"
-                            fill
-                            className="object-cover rounded-xl"
-                          />
-                          <div className="absolute inset-0 bg-black/35 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition flex items-center justify-center text-white text-[11px] font-medium">
-                            Ganti Gambar
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-[11px] text-neutral-400 font-normal leading-relaxed">
-                          Klik untuk mengunggah gambar
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                {/* 4. Galeri foto (multi upload) */}
+                {galleryLoading ? (
+                  <p className="text-[11px] text-neutral-400">Memuat galeri...</p>
+                ) : galleryError ? (
+                  <p className="text-[11px] text-rose-600" role="alert">Galeri gagal dimuat: {galleryError}</p>
+                ) : (
+                  <GalleryEditor
+                    items={gallery}
+                    utamaKey={utamaKey}
+                    disabled={saving}
+                    onChange={(items, key) => {
+                      setGallery(items);
+                      setUtamaKey(key);
+                    }}
+                    onRemoveExisting={(fotoId) => setRemovedFotoIds((ids) => [...ids, fotoId])}
+                  />
+                )}
 
+                {/* 5. Lokasi */}
+                <div className="grid grid-cols-1 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
                       Lokasi
                     </label>
                     <div className="space-y-2">
-                      <div className="relative flex items-center">
-                        <span className="absolute left-3 text-neutral-400 pointer-events-none">
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                          </svg>
-                        </span>
-                        <input
-                          type="text"
-                          value={location}
-                          onChange={(e) => setLocation(e.target.value)}
-                          placeholder="Pilih lokasi di peta"
-                          className="w-full pl-9 pr-3.5 py-2 bg-[#f6f7f8] border border-neutral-200/80 rounded-xl text-xs text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] focus:bg-white transition"
-                        />
-                      </div>
-                      <div className="w-full h-24 border border-neutral-200/90 rounded-2xl bg-[#f6f7f8] flex items-center justify-center p-3 text-center">
-                        <span className="text-[11px] text-neutral-400">
-                          Pratinjau peta / koordinat
-                        </span>
-                      </div>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        aria-label="Latitude"
+                        value={latText}
+                        onChange={(e) => {
+                          setLatText(e.target.value);
+                          setPanKey((k) => k + 1);
+                        }}
+                        placeholder="Latitude, contoh: -7.9826"
+                        className="w-full px-3.5 py-2 bg-[#f6f7f8] border border-neutral-200/80 rounded-xl text-xs text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] focus:bg-white transition"
+                      />
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        aria-label="Longitude"
+                        value={lngText}
+                        onChange={(e) => {
+                          setLngText(e.target.value);
+                          setPanKey((k) => k + 1);
+                        }}
+                        placeholder="Longitude, contoh: 112.6308"
+                        className="w-full px-3.5 py-2 bg-[#f6f7f8] border border-neutral-200/80 rounded-xl text-xs text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] focus:bg-white transition"
+                      />
+                      <p className="text-[11px] text-neutral-400 leading-snug">
+                        {pinValue
+                          ? `Pin: ${pinValue.latitude.toFixed(6)}, ${pinValue.longitude.toFixed(6)}`
+                          : latText || lngText
+                            ? "Koordinat belum valid."
+                            : "Klik peta di bawah untuk menaruh pin."}
+                      </p>
                     </div>
                   </div>
                 </div>
+
+                {/* Peta pemilih lokasi: klik untuk menaruh pin, geser untuk memindahkan */}
+                <div className="w-full h-56 border border-neutral-200/90 rounded-2xl bg-[#f6f7f8] overflow-hidden" data-testid="peta-lokasi-tempat">
+                  {isOpen && <LocationPickerMap value={pinValue} onChange={setFromMap} panKey={panKey} />}
+                </div>
+
+                {/* 6. Jam operasional */}
+                <ScheduleEditor value={schedule} onChange={setSchedule} errors={scheduleErrors} />
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                    Catatan jam operasional <span className="font-normal text-neutral-400">(opsional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={255}
+                    value={catatanJam}
+                    onChange={(e) => setCatatanJam(e.target.value)}
+                    placeholder="Contoh: Dapur tutup 30 menit sebelum jam tutup"
+                    className="w-full px-3.5 py-2.5 bg-[#f6f7f8] border border-neutral-200/80 rounded-xl text-xs text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] focus:bg-white transition"
+                  />
+                </div>
+
+                {submitError && (
+                  <p className="text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2" role="alert">
+                    {submitError}
+                  </p>
+                )}
 
                 {/* Footer Buttons */}
                 <footer className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-4">
@@ -221,6 +353,7 @@ export default function AddPlaceModal({
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={handleClose}
+                    disabled={saving}
                     className="px-6 py-3 sm:py-2 text-sm sm:text-xs font-medium text-neutral-600 bg-white border border-neutral-300 rounded-xl hover:bg-neutral-50 transition cursor-pointer"
                   >
                     Batal
@@ -229,9 +362,10 @@ export default function AddPlaceModal({
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     type="submit"
-                    className="px-6 py-3 sm:py-2 text-sm sm:text-xs font-medium text-white bg-[#718255] hover:bg-[#607044] rounded-xl shadow-sm transition cursor-pointer"
+                    disabled={saving || galleryLoading}
+                    className="px-6 py-3 sm:py-2 text-sm sm:text-xs font-medium text-white bg-[#718255] hover:bg-[#607044] rounded-xl shadow-sm transition cursor-pointer disabled:opacity-60"
                   >
-                    Simpan
+                    {saving ? "Menyimpan..." : "Simpan"}
                   </motion.button>
                 </footer>
               </form>
@@ -246,6 +380,7 @@ export default function AddPlaceModal({
         onClose={() => setIsCatModalOpen(false)}
         onSelectCategory={(catName) => setCategory(catName)}
         selectedCategory={category}
+        categories={categories}
       />
     </>
   );

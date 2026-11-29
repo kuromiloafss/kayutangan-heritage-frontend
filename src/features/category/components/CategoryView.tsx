@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import ManagementHeader from "@/components/shared/ManagementHeader";
 import { pageEnterVariants } from "@/lib/animations";
 import { useCategories } from "@/hooks/useCategories";
+import { usePagination } from "@/hooks/usePagination";
+import DataStatus from "@/components/ui/DataStatus";
 import CategoryTable from "./CategoryTable";
 import AddCategoryModal from "./AddCategoryModal";
 
@@ -15,6 +17,12 @@ export default function CategoryView() {
     selectedCategory,
     setSelectedCategory,
     filteredCategories,
+    categoryOptions,
+    editingCategory,
+    closeEdit,
+    isLoading,
+    error,
+    reload,
     handleEdit,
     handleDelete,
     handleAddNewCategory,
@@ -22,6 +30,7 @@ export default function CategoryView() {
 
   // State buka-tutup modal Tambah Kategori
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
+  const { pageItems, pagination } = usePagination(filteredCategories);
 
   return (
     <>
@@ -45,10 +54,14 @@ export default function CategoryView() {
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
           onAddClick={() => setIsAddModalOpen(true)}
+          categoryOptions={categoryOptions}
         />
 
+        <DataStatus isLoading={isLoading} error={error} isEmpty={filteredCategories.length === 0} onRetry={reload} emptyText="Belum ada kategori." />
+
         <CategoryTable
-          data={filteredCategories}
+          data={pageItems}
+          pagination={pagination}
           onEdit={handleEdit}
           onDelete={handleDelete}
         />
@@ -56,9 +69,14 @@ export default function CategoryView() {
 
       {/* Pop-up Tambah Kategori dengan Live Preview */}
       <AddCategoryModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
+        key={editingCategory ? `edit-${editingCategory.id}` : "new"}
+        isOpen={isAddModalOpen || editingCategory !== null}
+        onClose={() => {
+          setIsAddModalOpen(false);
+          closeEdit();
+        }}
         onSubmit={handleAddNewCategory}
+        initialData={editingCategory}
       />
     </>
   );

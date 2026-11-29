@@ -70,7 +70,7 @@ export default function AddPenggunaModal({
                   id="modal-add-user-title"
                   className="text-xl font-bold text-[#2a3821] tracking-tight"
                 >
-                  Tambah Pengguna
+                  Tambah Akun Admin
                 </h2>
                 <p className="text-xs text-neutral-400 mt-1 font-normal">
                   Lengkapi informasi pengguna yang akan ditambahkan.

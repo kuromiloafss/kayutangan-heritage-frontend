@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Admin Kampoeng Heritage Kayutangan",
-  description: "Dashboard admin Kampoeng Heritage Kayutangan",
+  description: "Dasbor admin Kampoeng Heritage Kayutangan",
 };
 
 // viewportFit "cover" agar safe-area (notch / home indicator) bisa dipakai di WebView Flutter

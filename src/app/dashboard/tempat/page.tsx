@@ -1,5 +1,7 @@
 import { PlacesView } from "@/features/places";
 
-export default function PlacesPage() {
+export const metadata = { title: "Kelola Tempat | Admin Kayutangan Heritage" };
+
+export default function Page() {
   return <PlacesView />;
 }

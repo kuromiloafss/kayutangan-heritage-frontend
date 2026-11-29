@@ -29,7 +29,7 @@ export default function PenggunaHeader({
               Kelola Pengguna
             </h1>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Kelola akun pengguna aplikasi.
+              Akun admin yang dapat mengelola dasbor. Akun pengunjung aplikasi tidak ditampilkan di sini.
             </p>
           </div>
         </div>
@@ -45,7 +45,7 @@ export default function PenggunaHeader({
         </div>
       </div>
 
-      {/* Baris Bawah: Input Cari & Tombol Tambah Pengguna */}
+      {/* Baris Bawah: Input Cari & Tombol Tambah Admin */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
         <div className="relative flex-1 flex items-center">
           <span className="absolute left-4 text-neutral-400 pointer-events-none">
@@ -62,7 +62,7 @@ export default function PenggunaHeader({
           />
         </div>
 
-        {/* Tombol Tambah Pengguna */}
+        {/* Tombol Tambah Admin */}
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
@@ -73,7 +73,7 @@ export default function PenggunaHeader({
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          <span>Tambah Pengguna</span>
+          <span>Tambah Admin</span>
         </motion.button>
       </div>
     </header>

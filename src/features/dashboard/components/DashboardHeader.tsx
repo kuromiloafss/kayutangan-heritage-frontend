@@ -4,8 +4,16 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import PeriodModal from "@/components/shared/PeriodModal";
 
-export default function DashboardHeader() {
-  const [selectedPeriod, setSelectedPeriod] = useState<string>("Hari Ini");
+interface DashboardHeaderProps {
+  /** Periode terkontrol dari halaman; tanpa ini memakai state internal. */
+  selectedPeriod?: string;
+  onPeriodChange?: (period: string) => void;
+}
+
+export default function DashboardHeader({ selectedPeriod: controlledPeriod, onPeriodChange }: DashboardHeaderProps = {}) {
+  const [internalPeriod, setInternalPeriod] = useState<string>("Hari Ini");
+  const selectedPeriod = controlledPeriod ?? internalPeriod;
+  const setSelectedPeriod = onPeriodChange ?? setInternalPeriod;
   const [isPeriodModalOpen, setIsPeriodModalOpen] = useState<boolean>(false);
 
   return (
@@ -20,7 +28,7 @@ export default function DashboardHeader() {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-[#2a3821] tracking-tight">
-              Dashboard Admin
+              Dasbor Admin
             </h1>
             <p className="text-xs text-neutral-400 mt-0.5">
               Selamat datang, Admin!

@@ -1,16 +1,29 @@
 import React, { Suspense } from "react";
 import Image from "next/image";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { SESSION_COOKIE } from "@/lib/server/backend";
+import { verifyAdminSession } from "@/lib/server/session";
 import Sidebar from "./_components/Sidebar";
+import BackForwardGuard from "./_components/BackForwardGuard";
 
-export default function DashboardLayout({
+// Selalu dirender per request (memakai cookie): tidak ada versi statis/cache.
+export const dynamic = "force-dynamic";
+
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Lapisan kedua setelah proxy.ts: tidak ada konten dashboard yang dirender
+  // tanpa sesi admin yang terverifikasi backend.
+  const session = await verifyAdminSession((await cookies()).get(SESSION_COOKIE)?.value);
+  if (session.status !== "admin") redirect(session.status === "unavailable" ? "/?alasan=server" : "/?alasan=sesi");
+
   return (
     <div className="flex flex-col md:flex-row h-dvh w-full overflow-hidden bg-[#faf9f5]">
-      {/* Sidebar utama (desktop) + header & drawer (mobile).
-          Suspense wajib karena Sidebar memakai useSearchParams(). */}
+      {/* Sidebar utama (desktop) + header & drawer (mobile). */}
+      <BackForwardGuard />
       <Suspense fallback={null}>
         <Sidebar />
       </Suspense>
