@@ -160,6 +160,7 @@ export type HasilScanDto =
   | "RE_ENTRY_DIIZINKAN"
   | "EXPIRED"
   | "BELUM_BERLAKU"
+  | "DI_LUAR_JAM_KUNJUNGAN"
   | "BELUM_DIBAYAR"
   | "CANCELLED"
   | "TIDAK_DITEMUKAN";
