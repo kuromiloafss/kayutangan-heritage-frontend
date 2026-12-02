@@ -143,9 +143,16 @@ export default function AddPenggunaModal({
                   required
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="Contoh: 128172372"
+                  placeholder="Contoh: +6281234567890"
+                  // Wajib berkode negara; validasi lengkap (panjang per negara) di Backend Utama.
+                  pattern="^\+[0-9][0-9\s\-\.\(\)]{6,19}$"
+                  title="Diawali kode negara, mis. +6281234567890"
+                  aria-describedby="userPhoneHint"
                   className="w-full px-3.5 py-2.5 bg-[#f6f7f8] border border-neutral-200/80 rounded-xl text-xs text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#718255] focus:bg-white transition"
                 />
+                <p id="userPhoneHint" className="text-[11px] text-neutral-400 mt-1">
+                  Wajib diawali kode negara (+62 untuk Indonesia).
+                </p>
               </div>
 
               {/* 4. Password */}

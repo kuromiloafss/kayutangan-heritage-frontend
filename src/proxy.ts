@@ -14,7 +14,7 @@ const LEGACY_TABS = new Set(["tempat", "kategori", "tiket", "pendapatan", "pengg
 const NO_STORE = "no-store, no-cache, max-age=0, must-revalidate, private";
 
 function toLogin(request: NextRequest, reason?: string) {
-  const url = new URL("/", request.url);
+  const url = new URL("/login", request.url);
   const { pathname } = request.nextUrl;
   if (pathname !== "/dashboard") url.searchParams.set("next", pathname);
   if (reason) url.searchParams.set("alasan", reason);
@@ -28,6 +28,14 @@ function toLogin(request: NextRequest, reason?: string) {
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
+
+  // URL lama halaman login (Pages Router "/Login") -> "/login". Dicek persis
+  // (peka huruf) agar "/login" sendiri tidak ikut dialihkan (loop).
+  if (pathname === "/Login") {
+    const url = new URL("/login", request.url);
+    url.search = request.nextUrl.search;
+    return NextResponse.redirect(url, 308);
+  }
 
   if (pathname.startsWith("/dashboard")) {
     const tab = searchParams.get("tab");
@@ -46,7 +54,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Halaman login: sesi admin yang masih valid langsung masuk dashboard.
-  if (pathname === "/" && token) {
+  if (pathname === "/login" && token) {
     const session = await verifyAdminSession(token);
     if (session.status === "admin") {
       return NextResponse.redirect(new URL(safeNext(searchParams.get("next")), request.url));
@@ -59,5 +67,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/dashboard", "/dashboard/:path*"],
+  matcher: ["/login", "/Login", "/dashboard", "/dashboard/:path*"],
 };

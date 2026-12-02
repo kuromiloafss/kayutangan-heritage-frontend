@@ -24,6 +24,8 @@ export interface UserDto {
   email: string;
   nomor_telepon: string;
   role: "pengunjung" | "admin";
+  /** Klasifikasi otomatis dari kode negara nomor telepon (dihitung server; bukan role). */
+  jenis_pengguna?: "LOKAL" | "TURIS" | null;
   status_akun: StatusAktifDto;
   created_at: string;
 }

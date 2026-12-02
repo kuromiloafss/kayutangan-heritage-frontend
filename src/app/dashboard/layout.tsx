@@ -18,7 +18,7 @@ export default async function DashboardLayout({
   // Lapisan kedua setelah proxy.ts: tidak ada konten dashboard yang dirender
   // tanpa sesi admin yang terverifikasi backend.
   const session = await verifyAdminSession((await cookies()).get(SESSION_COOKIE)?.value);
-  if (session.status !== "admin") redirect(session.status === "unavailable" ? "/?alasan=server" : "/?alasan=sesi");
+  if (session.status !== "admin") redirect(session.status === "unavailable" ? "/login?alasan=server" : "/login?alasan=sesi");
 
   return (
     <div className="flex flex-col md:flex-row h-dvh w-full overflow-hidden bg-[#faf9f5]">

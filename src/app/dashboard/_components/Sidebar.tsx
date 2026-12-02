@@ -21,7 +21,7 @@ export default function Sidebar() {
   // Sesi admin berakhir (401 dari server) -> kembali ke halaman login.
   useEffect(() => {
     const onExpired = () => {
-      router.replace(`/?next=${encodeURIComponent(window.location.pathname)}`);
+      router.replace(`/login?next=${encodeURIComponent(window.location.pathname)}`);
       router.refresh();
     };
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
@@ -99,7 +99,7 @@ export default function Sidebar() {
     } finally {
       // Navigasi penuh (bukan router client) agar cache halaman di memori ikut
       // dibuang; replace() mencegah kembali ke dashboard lewat tombol Back.
-      window.location.replace("/");
+      window.location.replace("/login");
     }
   };
 
